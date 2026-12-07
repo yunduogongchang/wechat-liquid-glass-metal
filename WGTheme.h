@@ -37,6 +37,8 @@ typedef NS_ENUM(NSInteger, WGThemeKind) {
 @end
 
 // 把 #RRGGBB / #AARRGGBB 转成 UIColor，主题 JSON 里所有颜色都走这个。
-UIColor *WGColorFromHex(NSString * _Nullable hex, UIColor *fallback);
+// fallback 可为 nil（表示没有颜色时返回 nil），之前声明漏了 nullable，
+// Theos 默认 -Werror 会把传 nil 当成错误导致编译失败。
+UIColor * _Nullable WGColorFromHex(NSString * _Nullable hex, UIColor * _Nullable fallback);
 
 NS_ASSUME_NONNULL_END

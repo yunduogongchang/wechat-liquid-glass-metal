@@ -1,7 +1,7 @@
 // WGTheme.m
 #import "WGTheme.h"
 
-UIColor *WGColorFromHex(NSString *hex, UIColor *fallback) {
+UIColor * _Nullable WGColorFromHex(NSString * _Nullable hex, UIColor * _Nullable fallback) {
     if (![hex isKindOfClass:[NSString class]] || hex.length == 0) return fallback;
     NSString *s = [[hex stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]]
                    stringByReplacingOccurrencesOfString:@"#" withString:@""];
