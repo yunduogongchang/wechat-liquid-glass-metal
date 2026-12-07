@@ -1,0 +1,9 @@
+Package: com.blankclouds.wechatglass
+Name: WeChatGlass
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: WeChat Liquid Glass bubble & theme box plugin. Import .wxtheme boxes, apply Apple Liquid Glass bubbles.
+Maintainer: Blank Clouds
+Author: Blank Clouds
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 15.0)
