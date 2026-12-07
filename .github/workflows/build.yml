@@ -1,0 +1,40 @@
+# GitHub Actions 自动编译：不用你自己的 Mac，push 到 GitHub 就能出 .deb
+# 原理：在 GitHub 的 macOS runner 上装 Theos + iOS SDK，用 make package 编译
+name: Build WeChatGlass
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+
+      - name: Download iOS SDK
+        run: |
+          # Theos 需要 iOS SDK，液态玻璃 UIGlassEffect 需要 Xcode 26 / iOS 26 SDK
+          # 若 iOS 26 SDK 还没进 theos/sdks，先用最新可用版本，失败时改下面这行
+          git clone --depth 1 https://github.com/theos/sdks.git $HOME/sdks
+          ls $HOME/sdks | tail -5
+          mkdir -p $HOME/theos/sdks
+          cp -R $HOME/sdks/*.sdk $HOME/theos/sdks/ 2>/dev/null || true
+
+      - name: Build .deb
+        run: |
+          export THEOS=$HOME/theos
+          export PATH=$THEOS/bin:$PATH
+          make package FINALPACKAGE=1
+
+      - name: Upload .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeChatGlass-deb
+          path: packages/*.deb
