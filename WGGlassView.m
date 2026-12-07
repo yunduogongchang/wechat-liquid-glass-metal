@@ -67,13 +67,18 @@
     }
 
     // 2) 玻璃效果：iOS 26 用官方 UIGlassEffect，以下用毛玻璃
+    // 注意：GitHub runner 用的 theos/sdks 里没有 iOS 26 SDK，编译期直接写
+    // UIGlassEffect 会报 use of undeclared identifier。所以这里一律用
+    // 运行时查找（NSClassFromString + KVC），不依赖编译期 SDK 有没有这个类：
+    // 真机 iOS 26 上能找到就用官方玻璃，找不到就降级毛玻璃。
     UIColor *tint = [style.tintColor colorWithAlphaComponent:style.tintAlpha];
-    if (@available(iOS 26.0, *)) {
+    Class glassCls = NSClassFromString(@"UIGlassEffect");
+    if (glassCls) {
         // UIGlassEffect 无参初始化，之后再配 tint / interactive；
         // 不要写 UIGlassEffect(style:) 这种不存在的初始化方法。
-        UIGlassEffect *effect = [[UIGlassEffect alloc] init];
-        effect.tintColor = tint;
-        effect.isInteractive = YES;
+        UIVisualEffect *effect = [[glassCls alloc] init];
+        [effect setValue:tint forKey:@"tintColor"];
+        [effect setValue:@YES forKey:@"isInteractive"];
         _effectView.effect = effect;
         // 圆角：Xcode 26 SDK 可改用 view.cornerConfiguration（UICornerConfiguration），
         // 这里用 layer.cornerRadius 保证在各 SDK 下都能编译，效果在实机上再调。
