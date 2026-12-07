@@ -27,10 +27,19 @@ jobs:
           mkdir -p $HOME/theos/sdks
           cp -R $HOME/sdks/*.sdk $HOME/theos/sdks/ 2>/dev/null || true
 
+      - name: Install ldid
+        run: |
+          # Theos 签名步骤需要 ldid，macOS runner 默认没有，不装会在
+          # "Signing WeChatGlass" 这步报 ldid: command not found
+          brew install ldid || brew install --cask ldid || true
+          which ldid || true
+          ldid -v || true
+
       - name: Build .deb
         run: |
           export THEOS=$HOME/theos
-          export PATH=$THEOS/bin:$PATH
+          export PATH=$THEOS/bin:$PATH:/opt/homebrew/bin:/usr/local/bin
+          which ldid || true
           make package FINALPACKAGE=1
 
       - name: Upload .deb
